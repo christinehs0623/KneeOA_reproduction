@@ -1,0 +1,6 @@
+# Install torch/torchvision using the appropriate CPU/CUDA index first.
+-r requirements.txt
+numpy
+scipy
+Pillow
+pytest

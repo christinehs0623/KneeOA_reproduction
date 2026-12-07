@@ -1,0 +1,26 @@
+{
+  "canonical_knees": 1794,
+  "eligible_knees": 1794,
+  "patients": 902,
+  "counts_by_side": {
+    "L": 900,
+    "R": 894
+  },
+  "excluded": [],
+  "pilot_ids": [
+    "9001104_L",
+    "9002316_R",
+    "9002817_L",
+    "9003406_R",
+    "9011053_L",
+    "9001104_R"
+  ],
+  "scope": "metadata preparation only; no inference, overlays, controls or correlations executed",
+  "unresolved": [
+    "full historical split membership",
+    "real-input prediction equivalence",
+    "anatomy and spatial alignment review"
+  ],
+  "tiulpin_transform_report": "correlation_config/tiulpin_transform_report.json",
+  "densenet_transform_report": "correlation_config/densenet_transform_report.json"
+}

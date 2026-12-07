@@ -1,0 +1,21 @@
+python -m ouludeepknee.train.train --data /data/net/datasets/OAI_Extracted/images/xray/preprocess_Knee_Radiographs_Tiulpin_png
+
+python -m ouludeepknee.inference.test_on_most \
+    --snapshots ouludeepknee/snapshots_knee_grading/2026_07_13_13_03_03 \
+    --data /data/net/datasets/MOST/preprocess_Knee_Radiographs_Tiulpin_png
+
+
+
+#### Heatmap
+
+# Use a single .pth (loaded 3x for net1/net2/net3)
+python ouludeepknee/inference/pipeline.py.py --model ouludeepknee/snapshots_knee_grading/2026_07_23_09_10_51/fold_1_best.pth --mean_std ouludeepknee/snapshots_knee_grading/mean_std.npy
+
+# Or a folder containing multiple .pth files (one per ensemble net)
+python ouludeepknee/inference/pipeline.py.py --model_dir path/to/snapshots/ --mean_std path/to/mean_std.npy
+
+# Custom input/output/device/nbits
+python ouludeepknee/inference/pipeline.py.py --model model.pth --mean_std mean_std.npy 
+    --input path/to/image_or_folder --output path/to/output_dir 
+    --device cuda --nbits 8
+###########################################

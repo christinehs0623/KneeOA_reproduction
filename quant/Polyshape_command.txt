@@ -1,0 +1,37 @@
+# Install into the Python environment used for evaluation.
+python -m pip install -r requirements-quantus-eval.txt
+
+# Use the training statistics belonging to EACH checkpoint (not test-set statistics).
+# Paths located alongside byte-identical source checkpoints (Tiulpin uses parent snapshot statistics).
+# The checkpoint labelled KL matches a multitask training run; verify that label before reporting results.
+python quantus_cam_eval.py \
+  --ours-stats /usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/old/model_train_with_testset_OAI_5fold_kl+OARIS/mean_std_train_patches.npy \
+  --oarsi-stats /usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_OARSI/mean_std_train_patches.npy \
+  --tiulpin-stats /usagers3/sigha/DeepKnee/ouludeepknee/snapshots_knee_grading/mean_std.npy \
+  --max-samples 100 \
+  --output-dir ./quantus_corrected
+
+# Each patch is explained/perturbed with all other knee patches fixed.
+# MIL attention remains active; Tiulpin retains its real medial/lateral pair.
+# Scores are means over all patches of a knee, then over the same finite knees
+# for every method within a metric. Undefined correlations are excluded, not zeroed.
+# Inputs use training preprocessing; perturbations operate in pixel [0,1] units
+# before mean/std normalization. Faithfulness uses a white baseline of 1.0.
+# Randomisation uses spatial SSIM with a fixed CAM range of 1.0.
+# Outputs: radar PNG, raw patch scores/errors CSV, matched counts CSV,
+# aggregate scores CSV, and run configuration/version JSON.
+# This protocol differs from the previous per-patch classifiers: rerun scores.
+
+# Regression tests (includes all four Quantus metrics and complete output flow).
+python -m unittest test_quantus_cam_eval.py -v
+
+
+
+Path for data of Tiulpin /data/net/datasets/OAI_Extracted/images/xray/preprocess_Knee_Radiographs_Tiulpin_png
+Path for ours
+
+jupyter nbconvert --to python your_notebook.ipynb
+
+jupytext --to ipynb myscript.py
+
+

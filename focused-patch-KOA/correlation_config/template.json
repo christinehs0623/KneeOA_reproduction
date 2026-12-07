@@ -1,0 +1,173 @@
+{
+  "seed": 42,
+  "ground_truth": "kxr_sq_bu00.txt",
+  "reading_project": "15",
+  "models": {
+    "kl_only": {
+      "checkpoint": "models/ours_best_model_kl_kappa.pth",
+      "normalization": "/usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_only/mean_std_train_patches.npy",
+      "normalization_evidence": "User-identified statistics beside byte-identical checkpoint: /usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_only",
+      "device": "cuda:1",
+      "split_evidence": {
+        "path": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+        "sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+        "checkpoint_association_verified": false,
+        "status": "Authoritative Joint comparison split; historical association with this checkpoint is unverified."
+      },
+      "dataset": "V00_knee_patches_patient_grouped_16_100_all_feature.h5",
+      "embedding_dim": 128,
+      "max_pixel_value": 65535,
+      "preprocessing": "scale_clip_pil_tensor_normalize",
+      "target_layer": "patch_feature_extractor.conv_block3.0",
+      "checkpoint_source": {
+        "path": "/usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_only/best_model_kl_kappa.pth",
+        "sha256": "add0daf8c60a7d51346a251306004d9ff43fc405650f3dfbec6b04c41b69243b",
+        "byte_identical": true
+      },
+      "split_manifest": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+      "split_manifest_sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+      "historical_evaluation_list": {
+        "path": "/usagers3/sigha/Joint-KneeOA-Grading/test_pids_temp_KL_ONLY.json",
+        "sha256": "5538c45d0b14fe684988fcdacded210d19386305d7d396d1cfcb5bb507bde7a3",
+        "knees": 1787,
+        "matches_authoritative_test": false,
+        "overlap_with_authoritative_test": 384
+      },
+      "evaluation_split": "test"
+    },
+    "kl_oarsi": {
+      "checkpoint": "models/ours_OARSI_KL.pth",
+      "normalization": "/usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_OARSI/mean_std_train_patches.npy",
+      "normalization_evidence": "User-identified statistics beside byte-identical checkpoint: /usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_OARSI",
+      "device": "cuda:1",
+      "split_evidence": {
+        "path": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+        "sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+        "checkpoint_association_verified": false,
+        "status": "Authoritative Joint comparison split; historical association with this checkpoint is unverified."
+      },
+      "dataset": "V00_knee_patches_patient_grouped_16_100_all_feature.h5",
+      "embedding_dim": 128,
+      "max_pixel_value": 65535,
+      "preprocessing": "scale_clip_pil_tensor_normalize",
+      "target_layer": "patch_feature_extractor.conv_block3.0",
+      "checkpoint_source": {
+        "path": "/usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/train_KL_OARSI/best_model_kl_kappa.pth",
+        "sha256": "811ca6cb6d8814ca63f337ddab887e5908019be5f04a3e9cbeb3bc63609967aa",
+        "byte_identical": true
+      },
+      "split_manifest": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+      "split_manifest_sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+      "historical_evaluation_list": {
+        "path": "/usagers3/sigha/Joint-KneeOA-Grading/test_pids_temp_KL_OARSI.json",
+        "sha256": "5538c45d0b14fe684988fcdacded210d19386305d7d396d1cfcb5bb507bde7a3",
+        "knees": 1787,
+        "matches_authoritative_test": false,
+        "overlap_with_authoritative_test": 384
+      },
+      "evaluation_split": "test"
+    },
+    "tiulpin": {
+      "checkpoint": "/usagers3/sigha/DeepKnee/ouludeepknee/snapshots_knee_grading/2026_07_13_13_03_03/fold_1_best.pth",
+      "normalization": "/usagers3/sigha/DeepKnee/ouludeepknee/snapshots_knee_grading/mean_std.npy",
+      "normalization_evidence": "Existing snapshots_knee_grading/mean_std.npy; DeepKnee training saves and inference loads this shared normalization file. Historical association with the selected checkpoint has not been independently verified.",
+      "device": "cuda:1",
+      "split_evidence": {
+        "path": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+        "sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+        "checkpoint_association_verified": false,
+        "status": "Authoritative Joint comparison split; historical association with this checkpoint is unverified."
+      },
+      "deepknee_root": "/usagers3/sigha/DeepKnee",
+      "base_width": 32,
+      "preprocessing": "png8_resize350_flip_left_crop300_pair128",
+      "branch_crop_size": 200,
+      "configuration_status": "Crop rules recovered from original OAI preprocessing; pilot PNGs verified pixel-exact. Each remaining PNG must pass the same check before inference.",
+      "split_manifest": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+      "split_manifest_sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+      "verify_png_reconstruction": true,
+      "preprocessing_source": {
+        "root": "/usagers3/sigha/KneeOARSIGrading_Tiulpin",
+        "sha256": {
+          "knee_box_OAI.py": "5c1051422e6278d257438a657960d9d299183e7174bb356b8329d4642ebc6004",
+          "knee_bbox.py": "a08404384b32735a5380855ddb6625f20232d90f4c5f3d337057a4921989feae"
+        }
+      },
+      "input_directories": {
+        "png_root": "/data/net/datasets/OAI_Extracted/images/xray/preprocess_Knee_Radiographs_Tiulpin_png",
+        "pts_root": "/data/net/datasets/OAI_Extracted/images/xray/V00/bonefinder_pts"
+      },
+      "evaluation_split": "test"
+    },
+    "densenet": {
+      "checkpoint": "models/densenet.ckpt",
+      "normalization": "/home/usagers/sigha/focused-patch-KOA/models/densenet_mean_std.npy",
+      "device": "cuda:1",
+      "normalization_evidence": "/usagers3/sigha/grading-knee-oa-using-densenets/test.py: RGB Resize((224,224)), ToTensor(), Normalize((0.5,)*3,(0.5,)*3)",
+      "preprocessing": "rgb_resize224_tensor_normalize_half",
+      "target_layer": "features.norm5",
+      "architecture": "densenet161",
+      "num_classes": 5,
+      "verify_png_reconstruction": true,
+      "evaluation_split": "test",
+      "source_files": {
+        "/usagers3/sigha/grading-knee-oa-using-densenets/test.py": "923189cb1c895f25baf88b17431a31f70df79863d90bd6eff4dffcfba6e1dcff",
+        "/usagers3/sigha/grading-knee-oa-using-densenets/custom_models.py": "51c4e5cd68c6a63637d0c3950b1883162d5313a8e8c4de4d44d5d046845088df",
+        "/usagers3/sigha/grading-knee-oa-using-densenets/split_data.py": "2c3452e53b56f7181155d5e244b683742d26b4d9b84d79935ead2179b90193d9",
+        "/usagers3/sigha/HCGN_Sid/process_knees.py": "84c0bcc4a745616ef7e2b5b4778e351ed081b2b60643b6c74ba243ca0ed0158f"
+      },
+      "input_directories": {
+        "image_root": "/data/net/datasets/OAI_Extracted/images/xray/V00_sorted",
+        "pts_root": "/data/net/datasets/OAI_Extracted/images/xray/V00/bonefinder_pts"
+      },
+      "split_manifest": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+      "split_manifest_sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+      "split_evidence": {
+        "path": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+        "sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077",
+        "checkpoint_association_verified": false,
+        "status": "Authoritative Joint comparison split; association with the supplied checkpoint is unverified."
+      },
+      "checkpoint_source": {
+        "path": "/home/usagers/sigha/focused-patch-KOA/models/densenet.ckpt",
+        "sha256": "4a52235e219198c9eae653d716470d3509193b241cac1f7f9f82efa51b1340d0",
+        "status": "User-supplied single checkpoint; no fold ensemble."
+      }
+    }
+  },
+  "region_specification": {
+    "version": "legacy_landmark_patch_union_v1",
+    "source": "Original get_region_index_sets in legacy_correlation/detailed_correlation_box.py; union of actual extraction footprints, integrated once. JSN groups retained as originally defined; anatomical specificity is unverified.",
+    "status": "diagnostic_unreviewed"
+  },
+  "min_region_coverage": 0.8,
+  "validation": {
+    "alignment_review": null,
+    "anatomy_review": null,
+    "prediction_equivalence": null,
+    "controls_review": null
+  },
+  "cache_dir": ".correlation-cache",
+  "overlay_count": 6,
+  "control_case_count": 6,
+  "cases": [],
+  "evaluation_manifest": "/home/usagers/sigha/focused-patch-KOA/correlation_config/evaluation_cases.json",
+  "evaluation_manifest_sha256": "036a5332fd8bfdf7de117aeea793db2f9aabbb09e246067c2f777435209cae1b",
+  "support_policy": "selected_model_diagnostic",
+  "diagnostic_pilot_size": 6,
+  "source_artifacts": {
+    "canonical_evaluation_list": {
+      "path": "/home/usagers/sigha/focused-patch-KOA/splits.json",
+      "sha256": "97c5af65852d0f3cfb182e1a3dd62544d9530652854ad0c0364e9471fca36077"
+    },
+    "landmarks": {
+      "path": "/usagers3/sigha/Joint-KneeOA-Grading/original_data/V00/id_shapes_LR_V00.npz",
+      "sha256": "d4985b1db7bebcb99a0153386779c8a297e0a1c8323785259f692ecc654c57a2"
+    },
+    "extraction_code": {
+      "path": "/usagers3/sigha/Joint-KneeOA-Grading/shape_patch_kl.py",
+      "sha256": "71e83f82594a5dfcb3bdfc9ba24a2947b9c6bb15d9811243d1f432e84ccdf70f"
+    }
+  },
+  "diagnostic_scope": "full_cohort"
+}

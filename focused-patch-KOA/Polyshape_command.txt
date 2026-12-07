@@ -1,0 +1,53 @@
+################ Main
+
+python detailed_correlation_box_tiulpin.py --pids-file test_pid.json
+python detailed_correlation_box.py # Version avec OARSI
+python correlation_medial_lateral_ours_KL_only.py
+python correlation_medial_lateral_ours_OARSI_KL.py
+
+
+##### Others
+
+
+python detailed_correlation_v2.py --record FL
+
+python detailed_correlation_v2.py --mini-demo
+python detailed_correlation_v2.py --mini-demo --png 9044788_R.png --mini-demo-out mini_demo.png
+python detailed_correlation_v2.py --mini-demo --patient 9068305 --side L
+
+
+- __FL__: 8, 9, 10, 11, 12, 13, 14 (femur-lateral)
+
+- __FM__: 22, 23, 24, 25, 26, 27, 28 (femur-medial)
+
+- __TL__: 43, 44, 45, 46, 47, 48, 49 (tibia-lateral)
+
+- __TM__: 61, 62, 63, 64, 65, 66, 67 (tibia-medial)
+
+- __JSN L__: 12–15 + 47–51 (femoral + tibial at lateral joint)
+
+- __JSN M__: 20–24 + 58–62 (femoral + tibial at medial joint)
+
+
+python detailed_correlation_v2.py --mini-demo --patient 9068305 --side L
+python detailed_correlation_v2.py --mini-demo --patient 9068305 --side R
+python detailed_correlation_v2.py --mini-demo --patient 9656390 --side L
+python detailed_correlation_v2.py --mini-demo --patient 9932578 --side L
+python detailed_correlation_v2.py --mini-demo --patient 9939718 --side L
+python detailed_correlation_v2.py --mini-demo --patient 9959640 --side L
+
+
+python detailed_correlation_v2.py --record FL   --side R
+python detailed_correlation_v2.py --record FM   --side R
+python detailed_correlation_v2.py --record TL   --side R
+python detailed_correlation_v2.py --record TM   --side R
+python detailed_correlation_v2.py --record JSN\ L --side R
+python detailed_correlation_v2.py --record JSN\ M --side R
+
+# sanity check
+python detailed_correlation_v2.py --mini-demo --side R
+
+# run the full pipeline (it auto-picks _LEFT or _RIGHT per patient)
+python detailed_correlation_v2.py
+
+

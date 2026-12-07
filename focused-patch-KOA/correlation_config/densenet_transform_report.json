@@ -1,0 +1,73 @@
+{
+  "recovered_knees": 1794,
+  "pixel_exact_pilot": [
+    {
+      "id": "9001104_L",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        2550,
+        1078,
+        3557,
+        2056
+      ]
+    },
+    {
+      "id": "9002316_R",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        324,
+        672,
+        1002,
+        1246
+      ]
+    },
+    {
+      "id": "9002817_L",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        1507,
+        755,
+        2106,
+        1256
+      ]
+    },
+    {
+      "id": "9003406_R",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        238,
+        920,
+        888,
+        1451
+      ]
+    },
+    {
+      "id": "9011053_L",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        1409,
+        649,
+        2103,
+        1222
+      ]
+    },
+    {
+      "id": "9001104_R",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        427,
+        975,
+        1439,
+        1952
+      ]
+    }
+  ],
+  "evaluation_not_in_densenet_test": [],
+  "scope": "input reconstruction only; no model inference or correlations run"
+}

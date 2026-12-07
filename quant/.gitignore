@@ -1,0 +1,8 @@
+models
+.venv
+command.txt
+tests
+sample_data
+mnist_model.pt
+__pycache__
+*.png

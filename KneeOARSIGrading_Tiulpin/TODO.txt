@@ -1,0 +1,4 @@
+First I need to see the paper and see how the squares are.(done)
+change the how it uses labels (done)
+Apply the transformation to every file (done)
+Launch training and hope it works

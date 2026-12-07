@@ -1,0 +1,10 @@
+CUDA_VISIBLE_DEVICES=0 python -u train.py --log_name HCGN_joint_protocol --pretrained
+CUDA_VISIBLE_DEVICES=0 python -u real_test.py --log_name HCGN_joint_protocol --selection_metric kappa
+
+
+cd /usagers3/sigha/HCGN_Sid
+source .venv/bin/activate
+CUDA_VISIBLE_DEVICES=0 python -u train.py --log_name HCGN_joint_protocol --pretrained
+CUDA_VISIBLE_DEVICES=0 python -u real_test.py --log_name HCGN_joint_protocol --selection_metric kappa
+# Resume with the same settings:
+CUDA_VISIBLE_DEVICES=0 python -u train.py --log_name HCGN_joint_protocol --pretrained --resume

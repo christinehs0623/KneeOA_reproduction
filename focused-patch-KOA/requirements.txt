@@ -1,0 +1,22 @@
+# Core requirements
+# NOTE: install torch/torchvision separately using the CUDA 11.8 index, e.g.:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+torch
+torchvision
+
+# General libraries
+scikit-learn
+pandas
+matplotlib
+opencv-python
+h5py
+pydicom
+ipykernel
+ipywidgets
+jupyterlab
+tqdm
+
+# Pinned pip packages
+absl-py==2.2.2
+grad-cam==1.5.5
+ttach==0.0.3

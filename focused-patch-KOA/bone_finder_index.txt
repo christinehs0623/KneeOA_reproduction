@@ -1,0 +1,15 @@
+Left knee
+    OSFL: 12–17
+    OSFM: 18–25
+    OSTL: 46–55
+    OSTM: 58–64
+    JSN_L: 12-17 & 46-55
+    JSN_M: 18–25 & 58–64
+
+Right Knee:
+    OSFL: 84–91
+    OSFM: 93-100
+    OSTL: 118-127
+    OSTM: 129-142
+    JSN_L: 85–91 & 122–126
+    JSN_M: 93-98 & 129-137

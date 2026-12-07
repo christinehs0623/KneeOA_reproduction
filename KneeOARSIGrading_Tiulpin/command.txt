@@ -1,0 +1,45 @@
+#### MOST
+
+# KL-only
+python scripts/test_most_kl_only.py \
+    --snapshots_root snapshots \
+    --snapshot 2026_07_08_11_55 \
+    --dataset_root /data/net/datasets/MOST/preprocess_Knee_Radiographs_Tiulpin_png
+
+# Multi-task
+python scripts/test_most_patient_aware.py \
+    --snapshots_root snapshots \
+    --snapshot 2026_07_13_12_38 \
+    --dataset_root /data/net/datasets/MOST/preprocess_Knee_Radiographs_Tiulpin_png
+
+
+
+# Training
+CUDA_VISIBLE_DEVICES=0 python scripts/train.py --backbone_depth 50 --se True --snapshots snapshots \
+    --dataset_root /data/net/datasets/OAI_Extracted/images/xray/preprocess_Knee_Radiographs_Tiulpin_png \
+    --meta_root OAI_labels.txt \
+    --pretrained True --train_set oai
+
+# Training patient split aware
+CUDA_VISIBLE_DEVICES=0 python scripts/train_patient_aware.py --backbone_depth 50 --se True --n_epochs 40 --snapshots snapshots \
+    --dataset_root /data/net/datasets/OAI_Extracted/images/xray/preprocess_Knee_Radiographs_Tiulpin_png \
+    --meta_root OAI_labels.txt \
+    --pretrained True --train_set oai
+
+# Training Kl only
+python scripts/train_kl_only.py \
+    --dataset_root /data/net/datasets/OAI_Extracted/images/xray/preprocess_Knee_Radiographs_Tiulpin_png \
+    --meta_root    OAI_labels.txt \
+    --train_set    oai \
+    --backbone_depth 50 \
+    --pretrained True \
+    --snapshots snapshots \
+    --se True \
+    --n_epochs 40 \
+    --bs 32 \
+    --n_threads 0
+
+# Testing
+CUDA_VISIBLE_DEVICES=0 python scripts/test.py \
+    --snapshots_root snapshots \
+    --snapshot 2026_06_22_07_55

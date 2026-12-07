@@ -1,0 +1,73 @@
+{
+  "recovered_knees": 1794,
+  "missing_inputs": [],
+  "pixel_exact_pilot": [
+    {
+      "id": "9001104_L",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        2353,
+        867,
+        3753,
+        2267
+      ]
+    },
+    {
+      "id": "9002316_R",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        251,
+        547,
+        1075,
+        1370
+      ]
+    },
+    {
+      "id": "9002817_L",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        1395,
+        594,
+        2218,
+        1417
+      ]
+    },
+    {
+      "id": "9003406_R",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        149,
+        771,
+        977,
+        1600
+      ]
+    },
+    {
+      "id": "9011053_L",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        1312,
+        492,
+        2200,
+        1380
+      ]
+    },
+    {
+      "id": "9001104_R",
+      "status": "pixel_exact",
+      "max_abs_error": 0,
+      "bounds": [
+        233,
+        763,
+        1633,
+        2163
+      ]
+    }
+  ],
+  "scope": "input reconstruction only; no model loaded, no inference or correlations run"
+}

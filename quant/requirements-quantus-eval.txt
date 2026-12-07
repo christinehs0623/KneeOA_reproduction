@@ -1,0 +1,13 @@
+# Tested metric/CAM APIs; install torch/torchvision for your CPU or CUDA environment.
+# Existing Quantus 0.3.5 environments are also covered by compatibility tests.
+quantus==0.6.0
+grad-cam==1.5.7
+numpy
+pandas
+matplotlib
+seaborn
+scipy
+scikit-image
+h5py
+torch
+torchvision

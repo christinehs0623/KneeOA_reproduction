@@ -1,0 +1,2 @@
+show whole knee image not just patches
+Make ipbn into .py and make one for tiulpin

@@ -1,0 +1,101 @@
+############# random
+For 5-fold random-patch training with joint KL + OARSI prediction, followed by evaluation on the fixed OAI test set:
+
+First, generate the patches. Skip this if the file already exists.
+
+cd /home/usagers/sigha/Joint-KneeOA-Grading
+
+python random_patch_kl.py --seed 42 \
+  --output original_data/V00/V00_random_patches_s42.h5 \
+  --preview-dir original_data/V00/random_preview_s42
+
+Train all five folds:
+
+python train_k_fold.py \
+  --seed 42 \
+  --h5_file original_data/V00/V00_random_patches_s42.h5 \
+  --checkpoint_dir original_data/V00/random_KL_OARSI_s42 \
+  --model_type MIL_MultiTask_imedslab \
+  --lossfcn_type CrossEntropy_MultiTask \
+  --predict_criteria Max_Multitask \
+  --classweight_type all_metrics_inv \
+  --multitask_type all \
+  --note RANDOM_KL_OARSI_s42
+
+After training finishes, evaluate each fold’s validation-best checkpoint on the same 1,794 held-out OAI knees:
+
+python inference_k_fold.py \
+  --seed 42 \
+  --h5_file original_data/V00/V00_random_patches_s42.h5 \
+  --cv_model_dir original_data/V00/random_KL_OARSI_s42 \
+  --checkpoint_dir original_data/V00/random_KL_OARSI_s42_results \
+  --cv_selection_metric kappa \
+  --model_type MIL_MultiTask_imedslab \
+  --lossfcn_type CrossEntropy_MultiTask \
+  --predict_criteria Max_Multitask \
+  --classweight_type all_metrics_inv \
+  --multitask_type all
+
+
+
+#################### end random
+# With test set (default)
+python train_k_fold.py
+
+# Without test set
+python train_k_fold.py --no_test_set
+
+# Without test set Kl + OARSI
+python train_k_fold.py  --seed 42 \
+  --model_type MIL_MultiTask_imedslab \
+  --lossfcn_type CrossEntropy_MultiTask \
+  --predict_criteria Max_Multitask \
+  --classweight_type all_metrics_inv \
+  --multitask_type all \
+  --note multi-task
+  --no_test_set
+
+
+  ############
+
+  python train_k_fold.py \
+  --seed 42 \
+  --inference_target kl \
+  --model_type MIL \
+  --lossfcn_type CrossEntropy \
+  --predict_criteria Max \
+  --classweight_type inv \
+  --multitask_type off \
+  --note KL_ONLY
+
+
+python train_k_fold.py  --seed 42 \
+  --model_type MIL_MultiTask_imedslab \
+  --lossfcn_type CrossEntropy_MultiTask \
+  --predict_criteria Max_Multitask \
+  --classweight_type all_metrics_inv \
+  --multitask_type all \
+  --note multi-task
+  --note KL_and_OARSI
+
+  python inference_k_fold.py \
+  --seed 42 \
+  --inference_target kl \
+  --model_type MIL_MultiTask_imedslab \
+  --lossfcn_type CrossEntropy_MultiTask \
+  --predict_criteria Max_Multitask \
+  --classweight_type all_metrics_inv \
+  --multitask_type all \
+  --note KL_and_OARSI
+
+  ###########################################################
+  
+    python inference_k_fold.py \
+  --seed 42 \
+  --inference_target kl \
+  --model_type MIL \
+  --lossfcn_type CrossEntropy \
+  --predict_criteria Max \
+  --classweight_type inv \
+  --multitask_type off \
+  --note KL_ONLY

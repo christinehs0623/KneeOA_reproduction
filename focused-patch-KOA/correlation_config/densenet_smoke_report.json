@@ -1,0 +1,31 @@
+{
+  "id": "9003380_L",
+  "device": "cpu",
+  "strict_checkpoint_load": true,
+  "reference_logits_pixel_exact": true,
+  "probabilities": [
+    0.8900695443153381,
+    0.09315766394138336,
+    0.016065016388893127,
+    0.0006345637375488877,
+    7.326246850425377e-05
+  ],
+  "cam_shape": [
+    7,
+    7
+  ],
+  "raw_shape": [
+    3482,
+    4277
+  ],
+  "support_pixels": 853244,
+  "positive_cam_max": 0.03331274443095731,
+  "finite_cam": true,
+  "runner_smoke": {
+    "output": "/tmp/densenet-correlation-smoke-runs/20261129T155558-d7599a8462",
+    "processed_knees": 1,
+    "processing_failures": 0,
+    "randomized_head_control": true,
+    "full_cohort_executed": false
+  }
+}

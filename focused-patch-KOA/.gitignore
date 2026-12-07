@@ -1,0 +1,11 @@
+demo
+ours_KL_ONLY
+ours_OARSI_KL
+train
+models
+V00_knee_patches_patient_grouped_16_100_all_feature.h5
+.vscode
+OARSI_folder/__pycache__/
+inference
+csv
+__pycache__
