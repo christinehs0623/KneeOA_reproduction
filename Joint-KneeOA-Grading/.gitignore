@@ -5,7 +5,6 @@ original_data/V00/id_shapes_LR_V00.npz
 original_data/V00/Bilateral_PA_Fixed_Flexion_Knee/
 original_data/V00/*.h5
 original_data/V00/model_checkpoints*
-splits.json
 original_data/*
 check*
 knee_box.py
