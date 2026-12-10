@@ -1,8 +1,9 @@
 # Train for 100 epochs per fold using the existing cv_folds.json and fixed test set.
 cd /usagers3/sigha/KneeOA_reproduction/Joint-KneeOA-Grading
+# Use the local virtual environment directly; activation is not required.
 
 # KL only
-python train_k_fold.py \
+.venv/bin/python train_k_fold.py \
   --num_epochs 100 \
   --seed 42 \
   --model_type MIL \
@@ -13,7 +14,7 @@ python train_k_fold.py \
   --note kl_only
 
 # KL + all six OARSI grades
-python train_k_fold.py \
+.venv/bin/python train_k_fold.py \
   --num_epochs 100 \
   --seed 42 \
   --model_type MIL_MultiTask_imedslab \
@@ -29,7 +30,7 @@ python train_k_fold.py \
 
 # KL-only inference
 KL_MODEL_DIR="original_data/V00/REPLACE_WITH_KL_ONLY_TRAINING_DIRECTORY"
-python inference_k_fold.py \
+.venv/bin/python inference_k_fold.py \
   --seed 42 \
   --cv_model_dir "$KL_MODEL_DIR" \
   --checkpoint_dir "${KL_MODEL_DIR}_results" \
@@ -43,7 +44,7 @@ python inference_k_fold.py \
 
 # KL + all six OARSI grades: inference
 KL_OARSI_MODEL_DIR="original_data/V00/REPLACE_WITH_KL_OARSI_TRAINING_DIRECTORY"
-python inference_k_fold.py \
+.venv/bin/python inference_k_fold.py \
   --seed 42 \
   --cv_model_dir "$KL_OARSI_MODEL_DIR" \
   --checkpoint_dir "${KL_OARSI_MODEL_DIR}_results" \
