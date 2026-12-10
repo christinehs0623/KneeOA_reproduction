@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-from cv_protocol import digest, load_protocol, validate_reference_rows
+from cv_protocol import FOLDS_PATH, SPLITS_PATH, digest, validate_protocol, validate_reference_rows
 from patch_experiment import validate_evaluation_dataset
 import os
 import shutil
@@ -8,7 +8,6 @@ import numpy as np
 import h5py
 import matplotlib.pyplot as plt
 from tqdm.auto import tqdm
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, ConfusionMatrixDisplay, confusion_matrix
 import torch
 import torch.optim as optim
@@ -34,7 +33,6 @@ from myutils import (
     process_xray,
     create_redsalpha,
 )
-from sklearn.model_selection import StratifiedKFold
 # from inference import run_epoch, Config
 PATH_TO_MODEL_DIRECTORY = "original_data/V00/train_KL_only"
 class Config:
@@ -199,16 +197,22 @@ def main(config):
 
     # ----------------- Data ----------------- #
     groups, grades = prepare_data(config.H5_FILE)
-    protocol = load_protocol()
+    # Evaluate every fold on the exact saved test IDs/order; never resplit here.
+    with open(FOLDS_PATH, 'r') as handle:
+        protocol = json.load(handle)
+    with open(SPLITS_PATH, 'r') as handle:
+        reference = json.load(handle)
+    validate_protocol(protocol, reference)
     validate_reference_rows(protocol, groups, grades)
     test_pids = protocol['test_ids']
-    config.K_FOLDS = 5
+    config.K_FOLDS = protocol['n_folds']
     model_directory = Path(config.CV_MODEL_DIRECTORY or PATH_TO_MODEL_DIRECTORY)
     validate_evaluation_dataset(config.H5_FILE, model_directory)
-    saved_protocol = json.loads((model_directory / 'cv_folds.json').read_text())
+    with open(model_directory / 'cv_folds.json', 'r') as handle:
+        saved_protocol = json.load(handle)
     if digest(saved_protocol) != digest(protocol):
         raise ValueError('Checkpoint directory uses a different fold/test protocol')
-    print(f'Shared protocol {digest(protocol)}: {len(test_pids)} fixed test knees')
+    print(f'Loaded shared protocol from {FOLDS_PATH}: {digest(protocol)}; {len(test_pids)} fixed test knees')
 
     # ======================================================================
     #                           K-FOLD INFERENCE

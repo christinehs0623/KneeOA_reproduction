@@ -1,4 +1,4 @@
-from cv_protocol import digest, load_protocol, validate_reference_rows
+from cv_protocol import FOLDS_PATH, SPLITS_PATH, digest, validate_protocol, validate_reference_rows
 from patch_experiment import register_training_dataset
 import os
 import random
@@ -7,7 +7,6 @@ import numpy as np
 import h5py
 import json
 from tqdm.auto import tqdm
-from sklearn.model_selection import train_test_split, StratifiedGroupKFold, GroupKFold
 import pprint
 import torch
 import torch.optim as optim
@@ -29,7 +28,6 @@ from myutils import (
     get_model_org
 )
 # from pytorch_balanced_sampler import SamplerFactory
-from sklearn.model_selection import StratifiedKFold
 from train import Config, run_epoch, grad_norm, log_metrics
 
 
@@ -90,7 +88,6 @@ def save_best_models(model, metrics_dict, best_metrics, best_mean_metrics, check
 
 def main(config):
     register_training_dataset(config.H5_FILE, config.CHECKPOINT_DIR)
-    split_seed = 42
     random.seed(config.SEED)
     np.random.seed(config.SEED)
     torch.manual_seed(config.SEED)
@@ -109,24 +106,22 @@ def main(config):
     if not config.HAS_TEST_SET or config.DATA_HALF:
         raise ValueError('The shared comparison requires the full fixed test cohort and full training pool')
     groups, grades = prepare_data(config.H5_FILE)
-    protocol = load_protocol()
+    # Use the existing five folds and fixed test cohort; never generate splits here.
+    with open(FOLDS_PATH, 'r') as handle:
+        protocol = json.load(handle)
+    with open(SPLITS_PATH, 'r') as handle:
+        reference = json.load(handle)
+    validate_protocol(protocol, reference)
     validate_reference_rows(protocol, groups, grades)
-    with open(os.path.join(config.CHECKPOINT_DIR, 'cv_folds.json'), 'w') as handle:
-        json.dump(protocol, handle, indent=2)
-    print(f"Shared fold protocol: {digest(protocol)}")
-    config.K_FOLDS = 5
+    # Archive the unchanged input for inference's checkpoint/protocol check.
+    checkpoint_protocol_path = os.path.join(config.CHECKPOINT_DIR, 'cv_folds.json')
+    if os.path.realpath(FOLDS_PATH) != os.path.realpath(checkpoint_protocol_path):
+        shutil.copyfile(FOLDS_PATH, checkpoint_protocol_path)
+    print(f"Loaded shared fold protocol from {FOLDS_PATH}: {digest(protocol)}")
+    config.K_FOLDS = protocol['n_folds']
     test_pids = protocol['test_ids']
-    train_val_groups = np.array(protocol['pool_ids'])
-    grade_lookup = dict(protocol['ordered_eligible'])
-    train_val_grades_arr = np.array([grade_lookup[k] for k in train_val_groups])
-    train_val_pids_arr = np.array([k.rsplit('_', 1)[0] for k in train_val_groups])
-    lookup = {k: i for i, k in enumerate(train_val_groups)}
-    fixed_splits = [(np.array([lookup[k] for k in fold['train']]),
-                     np.array([lookup[k] for k in fold['val']])) for fold in protocol['folds']]
 
-    fold_results = []
-
-    for fold, (train_idx, val_idx) in enumerate(fixed_splits):
+    for fold, fold_split in enumerate(protocol['folds']):
         if config.WANDB:
             wandb.init(
                 project="Knee_OA_MIL",
@@ -140,15 +135,15 @@ def main(config):
                 ],
             )
         print(f"\n======= Fold {fold+1}/{config.K_FOLDS} =======")
-        train_pids = train_val_groups[train_idx].tolist()
-        val_pids   = train_val_groups[val_idx].tolist()
+        train_pids = fold_split['train']
+        val_pids   = fold_split['val']
 
         train_patients_in_fold = {g.rsplit('_', 1)[0] for g in train_pids}
         val_patients_in_fold   = {g.rsplit('_', 1)[0] for g in val_pids}
         assert train_patients_in_fold.isdisjoint(val_patients_in_fold), \
             "Patient leakage detected between train and val!"
         
-        print(f"Fold {fold+1} — train: {len(train_idx)}, val: {len(val_idx)}")
+        print(f"Fold {fold+1} — train: {len(train_pids)}, val: {len(val_pids)}")
         
         # Compute or load mean/std: normalizing input data before feeding it into the model.
         fold_normalization_path = os.path.join(config.CHECKPOINT_DIR, f'mean_std_train_patches_fold{fold+1}.npy')

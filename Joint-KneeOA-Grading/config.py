@@ -55,6 +55,7 @@ def get_args():
     parser.add_argument("--debug", action="store_true", help="Debug mode")
     parser.add_argument("--do_bootstrap", action="store_true", help="Whether to perform bootstrap sampling for confidence intervals")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--num_epochs", type=int, default=NUM_EPOCHS, help="Training epochs per fold (default: %(default)s)")
     parser.add_argument(
             "--model_type",
             type=str,
@@ -153,6 +154,9 @@ def get_args():
 
     args = parser.parse_args()
 
+    if args.num_epochs < 1:
+        parser.error("--num_epochs must be at least 1.")
+
     if args.feedback_type == "on" and not args.pre_ckpt:
         parser.error("feedback_type='on' requires --pre_ckpt to be specified.")
     
@@ -203,7 +207,7 @@ def build_config():
         checkpoint_dir = os.path.join(
             "original_data",
             "V00",
-            f"model_checkpoints_{NOW}_epoch{NUM_EPOCHS}_{args.model_type}_L{loss_map[args.lossfcn_type]}_M{mtask_map[args.multitask_type]}_C{cam_map[args.feedback_cam]}_F{args.feedback_type[0]}_lr{LEARNING_RATE:.0e}_b{BATCH_SIZE}"
+            f"model_checkpoints_{NOW}_epoch{args.num_epochs}_{args.model_type}_L{loss_map[args.lossfcn_type]}_M{mtask_map[args.multitask_type]}_C{cam_map[args.feedback_cam]}_F{args.feedback_type[0]}_lr{LEARNING_RATE:.0e}_b{BATCH_SIZE}"
         )
 
     if args.multitask_type == "all":
@@ -241,7 +245,7 @@ def build_config():
         "LEARNING_RATE": LEARNING_RATE,
         "WEIGHT_DECAY": WEIGHT_DECAY,
         "BATCH_SIZE": BATCH_SIZE,
-        "NUM_EPOCHS": NUM_EPOCHS,
+        "NUM_EPOCHS": args.num_epochs,
         "SEED": args.seed,
         "DEFAULT_MAX_PIXEL_VALUE": DEFAULT_MAX_PIXEL_VALUE,
         "NUM_FEATURES": num_features,
