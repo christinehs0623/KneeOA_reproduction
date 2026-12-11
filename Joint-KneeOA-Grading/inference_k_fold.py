@@ -41,6 +41,42 @@ class Config:
             setattr(self, k, v)
 
 
+def save_fold_predictions(path, sample_ids, labels, preds, probs, *, fold,
+                          checkpoint, protocol_sha256, config):
+    """Save aligned per-task arrays, sufficient to recompute test metrics."""
+    if config.multitask_type == "off":
+        labels, preds, probs = {"kl": labels}, {"kl": preds}, {"kl": probs}
+    tasks = {}
+    for task in labels:
+        if not (len(sample_ids) == len(labels[task]) == len(preds[task]) == len(probs[task])):
+            raise ValueError(f"Prediction/label/ID count mismatch for {task}")
+        tasks[task] = {
+            "y_true": np.asarray(labels[task], dtype=int).tolist(),
+            "y_pred": np.asarray(preds[task], dtype=int).tolist(),
+            "probabilities": np.asarray(probs[task], dtype=float).tolist(),
+        }
+    payload = {
+        "schema_version": 1,
+        "fold": fold,  # One-based, matching the checkpoint and output filenames.
+        "checkpoint": str(checkpoint),
+        "h5_file": str(config.H5_FILE),
+        "protocol_sha256": protocol_sha256,
+        "multitask_type": config.multitask_type,
+        "predict_criteria": config.predict_criteria,
+        "probability_type": (
+            "cumulative_P(y>k)" if config.predict_criteria.startswith("Coral")
+            else "class_P(y=k)"
+        ),
+        "sample_ids": list(sample_ids),
+        "tasks": tasks,
+        "metric_settings": {"f1_average": "weighted", "f1_zero_division": 0,
+                            "kappa_weights": "quadratic"},
+    }
+    with open(path, "w") as handle:
+        json.dump(payload, handle, indent=2, allow_nan=False)
+        handle.write("\n")
+
+
 def run_epoch(loader, model, model_org, criterion, optimizer, device, is_training, config, desc=""):
     """
     Run one epoch of training/validation
@@ -48,6 +84,7 @@ def run_epoch(loader, model, model_org, criterion, optimizer, device, is_trainin
     """
     model.train() if is_training else model.eval()
     total_loss, num_processed_samples = 0.0, 0
+    all_ids = []
 
     # Prepare prediction containers
     if config.multitask_type == "off":
@@ -143,6 +180,7 @@ def run_epoch(loader, model, model_org, criterion, optimizer, device, is_trainin
         # Update running loss
         total_loss += loss.item() * labels_batch.size(0)
         num_processed_samples += labels_batch.size(0)
+        all_ids.extend(group_name[i] for i in valid_indices)
 
         # Predictions
         if config.multitask_type == "off":
@@ -150,15 +188,18 @@ def run_epoch(loader, model, model_org, criterion, optimizer, device, is_trainin
                 predicted, probs = coral_predict(outputs)
             elif config.predict_criteria == "Max":
                 _, predicted = torch.max(outputs.data, 1)
+                probs = torch.softmax(outputs.detach(), dim=1)
             all_preds.extend(predicted.cpu().numpy())
             all_labels.extend(labels_batch.cpu().numpy())
-            # all_probs.extend(probs.cpu().numpy())
+            all_probs.extend(probs.detach().cpu().numpy())
         else:
             if config.predict_criteria == "Coral_Multitask":
                 predicted, probs = coral_multitask_predict(outputs)
                 for task in config.OARSI_TASKS.keys():
                     all_preds[task].extend(predicted[task][0].cpu().numpy())
                     all_labels[task].extend(targets[task].cpu().numpy())
+                    # coral_multitask_predict returns (predictions, probabilities) tuples.
+                    all_probs[task].extend(probs[task][1].detach().cpu().numpy())
                     all_attentions[task].extend(att_scores.detach().cpu().numpy())
                     all_patch_embeddings[task].extend(patch_embeddings.detach().cpu().numpy())
                     all_aggregated_features[task].extend(aggregated_features.detach().cpu().numpy())
@@ -172,17 +213,16 @@ def run_epoch(loader, model, model_org, criterion, optimizer, device, is_trainin
                 for task in config.OARSI_TASKS.keys():
                     all_preds[task].extend(predicted[task].cpu().numpy())
                     all_labels[task].extend(targets[task].cpu().numpy())
+                    all_probs[task].extend(torch.softmax(outputs[task].detach(), dim=1).cpu().numpy())
                     all_attentions[task].extend(att_scores.detach().cpu().numpy())
                     all_patch_embeddings[task].extend(patch_embeddings.detach().cpu().numpy())
                     all_aggregated_features[task].extend(aggregated_features.detach().cpu().numpy())
 
 
-                # all_probs[task].extend(probs[task][0].cpu().numpy())
-
         progress_bar.set_postfix(loss=loss.item())
 
     avg_loss = total_loss / num_processed_samples if num_processed_samples > 0 else 0
-    return avg_loss, all_labels, all_preds, all_probs, all_attentions, all_patch_embeddings, all_aggregated_features
+    return avg_loss, all_labels, all_preds, all_probs, all_attentions, all_patch_embeddings, all_aggregated_features, all_ids
 
 def main(config):
 
@@ -268,7 +308,7 @@ def main(config):
 
         # ----------------- Run inference ----------------- #
         test_loss, test_labels, test_preds, test_probs, \
-        all_attentions, all_patch_embeddings, all_aggregated_features = run_epoch(
+        all_attentions, all_patch_embeddings, all_aggregated_features, test_ids = run_epoch(
             test_loader, model, model_org, criterion,
             optimizer=None, device=config.DEVICE,
             is_training=False, config=config,
@@ -276,6 +316,14 @@ def main(config):
         )
 
         print(f"[Fold {fold+1}] Test Loss = {test_loss:.4f}")
+
+        # Save before reports/plots so predictions survive a later reporting failure.
+        prediction_path = Path(config.CHECKPOINT_DIR) / f"test_pred_fold{fold+1}.json"
+        save_fold_predictions(
+            prediction_path, test_ids, test_labels, test_preds, test_probs,
+            fold=fold+1, checkpoint=ckpt_path, protocol_sha256=digest(protocol), config=config,
+        )
+        print(f"[INFO] Predictions saved to: {prediction_path}")
 
         # ----------------- Compute metrics ----------------- #
         test_metrics = compute_metrics(config.multitask_type, test_labels, test_preds)
@@ -286,7 +334,7 @@ def main(config):
         # ----------------- Save predictions ----------------- #
         np.savez(
             os.path.join(config.CHECKPOINT_DIR, f"test_pred_fold{fold+1}.npz"),
-            id=test_pids,
+            id=test_ids,
             prob=test_probs,
             pred=test_preds,
             true_kl=test_labels if config.multitask_type == "off" else test_labels["kl"],
